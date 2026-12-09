@@ -5,9 +5,11 @@
 
 # Ansible Project 76
 
+> **Статус:** учебный проект завершён (май 2026). Инфраструктура Yandex Cloud демонтирована после окончания курса, демо недоступно. README сохранён как документация реализации: на момент сдачи все проверки проходили (curl → 200 OK, health checks зелёные, `ansible all -m ping` — SUCCESS).
+
 ## Ссылки
 
-- **Приложение:** http://sergei3333.ru
+- **Приложение:** http://sergei3333.ru — архивная ссылка (инфраструктура демонтирована)
 - **Репозиторий:** https://github.com/sergeikuz/ansible-project-76
 - **CI/CD:** https://github.com/sergeikuz/ansible-project-76/actions
 
@@ -17,8 +19,8 @@
 
 | Имя | Внешний IP | Внутренний IP | Зона | Статус |
 |-----|------------|---------------|------|--------|
-| compute-vm-2-1-15-ssd-1777883033560 | 111.88.147.9 | 10.129.0.3 | ru-central1-b | RUNNING |
-| compute-vm-2-1-12-ssd-1777883153308 | 111.88.150.198 | 10.129.0.8 | ru-central1-b | RUNNING |
+| compute-vm-2-1-15-ssd-1777883033560 | <vm1-public-ip> | 10.129.0.3 | ru-central1-b | RUNNING |
+| compute-vm-2-1-12-ssd-1777883153308 | <vm2-public-ip> | 10.129.0.8 | ru-central1-b | RUNNING |
 
 - **OS:** Ubuntu 24.04 LTS
 - **Платформа:** standard-v4a (2 vCPU, 1 GB RAM)
@@ -31,7 +33,7 @@
 
 ### Application Load Balancer (L7)
 
-- **Публичный IP:** 111.88.146.158
+- **Публичный IP:** <alb-public-ip>
 - **Порты:** 80 (HTTP), 443 (HTTPS — сертификат Let's Encrypt в процессе валидации)
 - **Статус:** работает, отвечает 200 OK
 
@@ -81,7 +83,7 @@
 | Регистратор | reg.ru |
 | DNS-зона | Yandex Cloud DNS (dnsd7n740bd9ptvh1n4v) |
 | NS-серверы | ns1.yandexcloud.net, ns2.yandexcloud.net |
-| A-запись | sergei3333.ru → 111.88.146.158 |
+| A-запись | sergei3333.ru → <alb-public-ip> |
 
 **Делегирование:** домен делегирован на Yandex Cloud DNS через reg.ru
 
@@ -99,21 +101,21 @@
 ### Через SSH-конфиг (рекомендуется)
 
 ```bash
-ssh yc-vm-1   # первая ВМ (111.88.147.9)
-ssh yc-vm-2   # вторая ВМ (111.88.150.198)
+ssh yc-vm-1   # первая ВМ (<vm1-public-ip>)
+ssh yc-vm-2   # вторая ВМ (<vm2-public-ip>)
 ```
 
 ### Через yc CLI
 
 ```bash
-yc compute ssh --name compute-vm-2-1-15-ssd-1777883033560 --login mrkuzy9999 -i ~/.ssh/id_rsa
+yc compute ssh --name compute-vm-2-1-15-ssd-1777883033560 --login <ssh-user> -i ~/.ssh/id_rsa
 ```
 
 ### Напрямую через SSH
 
 ```bash
-ssh -i ~/.ssh/id_rsa mrkuzy9999@111.88.147.9
-ssh -i ~/.ssh/id_rsa mrkuzy9999@111.88.150.198
+ssh -i ~/.ssh/id_rsa <ssh-user>@<vm1-public-ip>
+ssh -i ~/.ssh/id_rsa <ssh-user>@<vm2-public-ip>
 ```
 
 ## Что сделано
@@ -149,11 +151,11 @@ ssh -i ~/.ssh/id_rsa mrkuzy9999@111.88.150.198
 ### Приложение (Redmine)
 ```bash
 # Напрямую на серверах
-curl http://111.88.147.9:8080    # server1
-curl http://111.88.150.198:8080  # server2
+curl http://<vm1-public-ip>:8080    # server1
+curl http://<vm2-public-ip>:8080  # server2
 
 # Через балансировщик
-curl http://111.88.146.158:80
+curl http://<alb-public-ip>:80
 
 # По домену
 curl http://sergei3333.ru
@@ -161,7 +163,7 @@ curl http://sergei3333.ru
 
 ### Балансировщик
 ```bash
-curl --verbose 111.88.146.158:80
+curl --verbose <alb-public-ip>:80
 # HTTP/1.1 200 OK
 # server: ycalb
 ```
@@ -169,7 +171,7 @@ curl --verbose 111.88.146.158:80
 ### Домен
 ```bash
 dig sergei3333.ru +short
-# 111.88.146.158
+# <alb-public-ip>
 ```
 
 ## Деплой

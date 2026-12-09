@@ -19,7 +19,6 @@
       community.docker.docker_container:
         name: redmine
         state: absent
-      ignore_errors: true
 
     - name: Run redmine container
       community.docker.docker_container:
