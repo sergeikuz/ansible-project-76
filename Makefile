@@ -9,17 +9,17 @@ help:
 	@echo "  vault-view         - View vault secrets"
 
 prepare-servers:
-	ansible-playbook playbook.yml -i inventory.ini
+	ansible-playbook playbook.yml -i inventory.ini --vault-password-file ~/.vault_pass
 
 prepare-packages:
 	ansible-galaxy role install -r requirements.yml
 	ansible-galaxy collection install -r requirements.yml
 
 deploy:
-	ansible-playbook deploy.yml -i inventory.ini
+	ansible-playbook deploy.yml -i inventory.ini --vault-password-file ~/.vault_pass
 
 vault-edit:
-	ansible-vault edit group_vars/webservers/vault.yml
+	ansible-vault edit --vault-password-file ~/.vault_pass group_vars/webservers/vault.yml
 
 vault-view:
-	ansible-vault view group_vars/webservers/vault.yml 2>/dev/null || cat group_vars/webservers/vault.yml
+	ansible-vault view --vault-password-file ~/.vault_pass group_vars/webservers/vault.yml 2>/dev/null || cat group_vars/webservers/vault.yml

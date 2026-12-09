@@ -202,7 +202,7 @@ make prepare-servers
 
 Или вручную:
 ```bash
-ansible-playbook playbook.yml -i inventory.ini
+ansible-playbook playbook.yml -i inventory.ini --vault-password-file ~/.vault_pass
 ```
 
 ### Проверка подключения
@@ -230,7 +230,7 @@ ansible-playbook deploy.yml -i inventory.ini --vault-password-file ~/.vault_pass
 ├── inventory.ini             # Инвентаризация хостов
 ├── requirements.yml          # Роли и коллекции Ansible Galaxy
 ├── Makefile                  # Команды для деплоя
-├── ansible.cfg               # Ansible config (vault password)
+├── ansible.cfg               # Ansible config (vault password передаётся флагом --vault-password-file)
 ├── templates/
 │   └── redmine.env.j2        # Шаблон .env для Redmine
 ├── group_vars/
